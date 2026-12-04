@@ -186,6 +186,8 @@ jobs:
           GOOGLE_SECRET: ${{ secrets.AUTH_GOOGLE_SECRET }}
           OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
           SECURITY_HUB_ROLE_ASSUMER_ARN: ${{ secrets.SECURITY_HUB_ROLE_ASSUMER_ARN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
           kubectl create secret generic comp-secrets \
             --namespace=comp \
@@ -217,6 +219,8 @@ jobs:
             --from-literal=AUTH_GOOGLE_SECRET="${GOOGLE_SECRET}" \
             --from-literal=OPENAI_API_KEY="${OPENAI_KEY}" \
             --from-literal=SECURITY_HUB_ROLE_ASSUMER_ARN="${SECURITY_HUB_ROLE_ASSUMER_ARN}" \
+            --from-literal=AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID}" \
+            --from-literal=AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Render Central Configurations & Ingress
