@@ -61,7 +61,7 @@ jobs:
           set -a
           [ -f deploy/values.env ] && . deploy/values.env
           set +a
-          
+
           # Allow GitHub repository variable override if defined
           if [ -n "${{ vars.BASE_DOMAIN }}" ]; then
             BASE_DOMAIN="${{ vars.BASE_DOMAIN }}"
@@ -69,10 +69,10 @@ jobs:
             API_HOST="api.${BASE_DOMAIN}"
             PORTAL_HOST="portal.${BASE_DOMAIN}"
           fi
-          
+
           REPO_OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE_NAME="${{ env.REGISTRY }}/${REPO_OWNER}/${{ env.IMAGE_PREFIX }}-${{ matrix.component.name }}"
-          
+
           echo "repo_owner=${REPO_OWNER}" >> $GITHUB_OUTPUT
           echo "image_name=${IMAGE_NAME}" >> $GITHUB_OUTPUT
           echo "app_host=${APP_HOST}" >> $GITHUB_OUTPUT
@@ -154,7 +154,7 @@ jobs:
           chmod 600 ~/.kube/config
           CLUSTER_NAME="$(kubectl config view -o jsonpath='{.clusters[0].name}')"
           kubectl config set-cluster "${CLUSTER_NAME}" --server=https://157.90.177.157:6443
-          kubectl get ns comp
+          kubectl cluster-info
 
       - name: Ensure Namespace & Image Pull Secret
         run: |
@@ -182,9 +182,7 @@ jobs:
           TRIG_SEC_KEY: ${{ secrets.TRIGGER_SECRET_KEY }}
           TRIG_ACC_TOK: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
           RESEND_KEY: ${{ secrets.RESEND_API_KEY }}
-          GOOGLE_ID: ${{ secrets.AUTH_GOOGLE_ID }}
-          GOOGLE_SECRET: ${{ secrets.AUTH_GOOGLE_SECRET }}
-          OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SECURITY_HUB_ROLE_ASSUMER_ARN: ${{ secrets.SECURITY_HUB_ROLE_ASSUMER_ARN }}
         run: |
           kubectl create secret generic comp-secrets \
             --namespace=comp \
@@ -212,9 +210,7 @@ jobs:
             --from-literal=TRIGGER_ACCESS_TOKEN="${TRIG_ACC_TOK}" \
             --from-literal=TRIGGER_APP_SECRET_KEY="${TRIG_SEC_KEY}" \
             --from-literal=RESEND_API_KEY="${RESEND_KEY}" \
-            --from-literal=AUTH_GOOGLE_ID="${GOOGLE_ID}" \
-            --from-literal=AUTH_GOOGLE_SECRET="${GOOGLE_SECRET}" \
-            --from-literal=OPENAI_API_KEY="${OPENAI_KEY}" \
+            --from-literal=SECURITY_HUB_ROLE_ASSUMER_ARN="${SECURITY_HUB_ROLE_ASSUMER_ARN}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Render Central Configurations & Ingress
@@ -230,7 +226,7 @@ jobs:
             PORTAL_HOST="portal.${BASE_DOMAIN}"
           fi
           export BASE_DOMAIN APP_HOST API_HOST PORTAL_HOST
-          
+
           if [ -n "${{ vars.TRIGGER_PROJECT_ID }}" ]; then
             export TRIGGER_PROJECT_ID="${{ vars.TRIGGER_PROJECT_ID }}"
           fi
@@ -272,7 +268,7 @@ jobs:
         run: |
           REPO_OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           cd deploy/overlays/production
-          
+
           for COMPONENT in api app portal trigger-worker migrator; do
             IMAGE_REF="${REGISTRY}/${REPO_OWNER}/${IMAGE_PREFIX}-${COMPONENT}:${IMAGE_TAG}"
             kustomize edit set image ${IMAGE_PREFIX}-${COMPONENT}=${IMAGE_REF}
