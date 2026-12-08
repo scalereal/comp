@@ -32,6 +32,12 @@ spec:
                 name: comp-config
             - secretRef:
                 name: comp-secrets
+          env:
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: comp-api-vault
+                  key: ENCRYPTION_KEY
           ports:
             - containerPort: 3333
               name: http

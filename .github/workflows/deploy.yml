@@ -166,6 +166,21 @@ jobs:
             --docker-password="${{ secrets.GITHUB_TOKEN }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
+      - name: Populate API Credential Vault Secret
+        shell: bash
+        env:
+          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
+        run: |
+          if [ -z "$ENCRYPTION_KEY" ]; then
+            echo '::error::Set the ENCRYPTION_KEY repository secret before deploying. Reuse the original key for existing integration credentials.'
+            exit 1
+          fi
+
+          printf '%s' "$ENCRYPTION_KEY" | kubectl create secret generic comp-api-vault \
+            --namespace=comp \
+            --from-file=ENCRYPTION_KEY=/dev/stdin \
+            --dry-run=client -o yaml | kubectl apply -f -
+
       - name: Populate Application Secrets
         env:
           POSTGRES_PWD: ${{ secrets.POSTGRES_PASSWORD }}

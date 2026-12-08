@@ -93,6 +93,7 @@ Configure the following secrets in your GitHub repository (**Settings > Secrets 
 | `REDIS_PASSWORD` | Authentication token for Redis and Serverless Redis HTTP |
 | `AUTH_SECRET` | Secret key for Better Auth encryption and session handling |
 | `SECRET_KEY` | Application encryption secret |
+| `ENCRYPTION_KEY` | API credential-vault key used to encrypt and decrypt integration credentials |
 | `REVALIDATION_SECRET` | Next.js on-demand ISR revalidation token |
 | `UNSUBSCRIBE_SECRET` | Email unsubscription verification token |
 | `INTERNAL_API_TOKEN` | Service-to-service internal API auth token |
@@ -101,6 +102,8 @@ Configure the following secrets in your GitHub repository (**Settings > Secrets 
 | `TRIGGER_SECRET_KEY` | Trigger.dev secret key |
 | `TRIGGER_ACCESS_TOKEN` | Trigger.dev personal access token |
 | `RESEND_API_KEY` | Resend API key for transactional emails |
+
+Set `ENCRYPTION_KEY` before deploying. If the database already has encrypted integration credentials, reuse the exact key that encrypted them; changing it makes those credentials unreadable. For a fresh database, generate a key with `openssl rand -hex 32` and save it in GitHub Actions Secrets. The deploy workflow creates the Kubernetes Secret `comp-api-vault` in namespace `comp` and only `comp-api` loads it. If applying the manifests without GitHub Actions, provision that Secret with an `ENCRYPTION_KEY` entry before deploying. Never put the key in `deploy/values.env` or commit it.
 
 ---
 
